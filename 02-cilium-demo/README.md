@@ -356,6 +356,7 @@ kubectl -n kube-system annotate serviceaccount aws-load-balancer-controller \
 helm repo add eks https://aws.github.io/eks-charts
 helm install -n kube-system aws-load-balancer-controller \
     eks/aws-load-balancer-controller \
+    --version 3.6.2 \
     --set clusterName=$(terraform output -raw cluster_name) \
     --set serviceAccount.create=false \
     --set serviceAccount.name=aws-load-balancer-controller
@@ -418,7 +419,7 @@ kubectl create ns cilium-demo-02
 We use a self-signed certificate for HTTPS. In production, use cert-manager to issue certificates, or create the secret yourself.
 
 ```sh
-mkdir ./certs
+mkdir -p ./certs
 openssl req -x509 -newkey rsa:2048 -nodes -days 365 \
   -keyout ./certs/tls.key -out ./certs/tls.crt \
   -subj "/CN=cilium-demo-02.com" \
@@ -517,7 +518,7 @@ spec:
     spec:
       containers:
       - name: nginx
-        image: nginx:latest
+        image: nginx:1.27
         ports:
         - containerPort: 80
         command: ["/bin/sh", "-c"]
@@ -734,4 +735,10 @@ Uninstalling load balancer controller:
 
 ```sh
 helm uninstall aws-load-balancer-controller -n kube-system
+```
+
+Destroying the infrastructure. Run it from `02-cilium-demo/terraform`, after the load balancer is gone:
+
+```sh
+terraform destroy
 ```

@@ -7,7 +7,7 @@ output "cluster_endpoint" {
 }
 
 output "cluster_endpoint_for_cilium" {
-  value = trim(aws_eks_cluster.this.endpoint, "https://")
+  value = trimprefix(aws_eks_cluster.this.endpoint, "https://")
 }
 
 output "update_kubeconfig_command" {
