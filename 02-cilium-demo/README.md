@@ -1,3 +1,5 @@
+**English** | [Русский](./README.ru.md)
+
 # Lab 02 · Cilium on Amazon EKS with enablement of Gateway API
 
 In this lab you build an EKS cluster with two Spot workers. Cilium handles pod networking and replaces kube-proxy, and you expose services through the Cilium Gateway API. The AWS Load Balancer Controller creates the AWS load balancer that sends traffic to the gateway. The EKS CoreDNS add-on provides service discovery.
