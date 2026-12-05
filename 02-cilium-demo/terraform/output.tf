@@ -11,10 +11,15 @@ output "cluster_endpoint_for_cilium" {
 }
 
 output "update_kubeconfig_command" {
-  value = "aws eks update-kubeconfig --region eu-north-1 --name ${aws_eks_cluster.this.name}"
+  value = "aws eks update-kubeconfig --region ${local.region} --name ${aws_eks_cluster.this.name}"
 }
 
 output "nlb_controller_role_arn" {
   description = "IRSA role ARN for the kube-system/aws-load-balancer-controller service account."
   value       = one(aws_iam_role.nlb_controller[*].arn)
+}
+
+output "cilium_operator_role_arn" {
+  description = "IRSA role ARN for the kube-system/cilium-operator service account."
+  value       = aws_iam_role.cilium_operator.arn
 }

@@ -6,9 +6,7 @@ resource "aws_eks_cluster" "this" {
   role_arn = aws_iam_role.cluster.arn
   version  = local.cluster_version
 
-  # Do not install AWS self-managed add-ons (vpc-cni, kube-proxy, coredns).
-  # Cilium will be installed later as the cluster CNI and kube-proxy
-  # replacement, so we keep the control plane free of the default networking.
+  # Skip vpc-cni and kube-proxy: Cilium replaces both.
   bootstrap_self_managed_addons = false
 
   access_config {
@@ -35,9 +33,44 @@ resource "aws_eks_cluster" "this" {
   ]
 }
 
-# ---------------------------------------------------------------------------
-# Managed node group - single cheap SPOT node for the demo
-# ---------------------------------------------------------------------------
+# Launch template for the IMDS hop limit.
+# The default of 1 blocks IMDSv2 from pods, so the AWS Load Balancer Controller
+# crashes at startup and its webhook (failurePolicy: Fail) rejects all Services.
+# Hop limit 2 fixes this; http_tokens stays "required" (IMDSv2 only).
+resource "aws_launch_template" "node" {
+  name_prefix = "${local.common_name}-node-"
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 2
+  }
+
+  # disk_size is not allowed on a node group with a launch template.
+  block_device_mappings {
+    device_name = "/dev/xvda"
+
+    ebs {
+      volume_size           = 20
+      volume_type           = "gp3"
+      delete_on_termination = true
+    }
+  }
+
+  tag_specifications {
+    resource_type = "instance"
+
+    tags = {
+      Name = "${local.common_name}-ng"
+    }
+  }
+
+  tags = {
+    Name = "${local.common_name}-node"
+  }
+}
+
+# Managed node group: two Spot workers.
 resource "aws_eks_node_group" "this" {
   count = local.is_eks_initialized ? 1 : 0
 
@@ -50,10 +83,13 @@ resource "aws_eks_node_group" "this" {
     module.vpc.subnets_private_raw["cilium-private-eks-b"].id,
   ]
 
-  # Cheapest sensible footprint for a learning cluster.
   capacity_type  = "SPOT"
   instance_types = ["t3.small"]
-  disk_size      = 20
+
+  launch_template {
+    id      = aws_launch_template.node.id
+    version = aws_launch_template.node.latest_version
+  }
 
   scaling_config {
     desired_size = 2

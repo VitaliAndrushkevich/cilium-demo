@@ -17,8 +17,12 @@ module "vpc" {
       "cilium-public-bastion" = {
         name        = "cilium-demo-02-public"
         cidr        = "10.20.1.0/24"
-        az          = "eu-north-1a"
+        az          = local.az_a
         nat_gateway = "DEFAULT"
+        # Lets the AWS Load Balancer Controller place internet-facing NLBs here.
+        tags = {
+          "kubernetes.io/role/elb" = "1"
+        }
       }
     }
     private = {
@@ -27,16 +31,22 @@ module "vpc" {
       "cilium-private-eks-a" = {
         name        = "cilium-private-eks-a"
         cidr        = "10.20.11.0/24"
-        az          = "eu-north-1a"
+        az          = local.az_a
         nat_gateway = "SINGLE"
-        tags        = {}
+        # Lets the AWS Load Balancer Controller place internal NLBs here.
+        tags = {
+          "kubernetes.io/role/internal-elb" = "1"
+        }
       }
       "cilium-private-eks-b" = {
         name        = "cilium-private-eks-b"
         cidr        = "10.20.12.0/24"
-        az          = "eu-north-1b"
+        az          = local.az_b
         nat_gateway = "SINGLE"
-        tags        = {}
+        # Lets the AWS Load Balancer Controller place internal NLBs here.
+        tags = {
+          "kubernetes.io/role/internal-elb" = "1"
+        }
       }
     }
   }
