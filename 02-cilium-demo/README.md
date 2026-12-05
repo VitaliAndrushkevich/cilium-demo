@@ -16,7 +16,7 @@ In this lab you build an EKS cluster with two Spot workers. Cilium handles pod n
 - An AWS region with at least two Availability Zones. The Terraform code does not hard-code a region. It uses the region from your AWS configuration, so set it once in your shell and every command below picks it up:
 
   ```sh
-  export AWS_REGION="eu-north-1"   # use any region you like, ib my case that's eu-north-1
+  export AWS_REGION="eu-north-1"   # use any region you like, in my case that's eu-north-1
   ```
 
 - An S3 backend, set up with the [repository instructions](../README.md). The backend reads the region from `AWS_REGION` too, so the bucket must live in that region. Use `cilium-demo-02/terraform.tfstate` as the state key for this lab.
@@ -29,6 +29,7 @@ It also includes Ingress and Gateway API support, strong identity-based network 
 
 <details>
 <summary>New to AWS? How pods get AWS permissions (click to open)</summary>
+
 A pod sometimes needs to call AWS APIs. Here, `cilium-operator` creates network interfaces and the AWS Load Balancer Controller creates load balancers. By default a pod has no AWS permissions, so we give them through an IAM role. There are three common ways:
 
 1. **Node role.** Attach the policy to the IAM role of the worker node. It is simple, but every pod on the node gets the permissions, even pods that don't need them. Fine for a quick demo, not for production.
